@@ -139,11 +139,11 @@ const HERO=`<svg viewBox="0 0 360 190" width="100%" role="img" aria-label="A man
 const GK=K+'-gk';const gk=()=>{try{return localStorage.getItem(GK)||''}catch(e){return''}};
 function setKey(v){try{v?localStorage.setItem(GK,v.trim()):localStorage.removeItem(GK)}catch(e){}draw()}
 const stepsOn=n=>{const d=new Date(today()+'T12:00Z');d.setUTCDate(d.getUTCDate()-n);return+S.d[d.toISOString().slice(0,10)]?.steps||0};
-V.Home=()=>{const d=dow(),a=stepsOn(1),b=stepsOn(0),mx=Math.max(a,b,1);
+V.Home=()=>{const d=dow(),wd=day??d,a=stepsOn(1),b=stepsOn(0),mx=Math.max(a,b,1);
 const aiBox=ai||gk()?`<textarea id="q" rows="3" placeholder="Ask any fitness or food question"></textarea><button class="p" onclick="askAI()">Ask</button><p id="ans" style="white-space:pre-wrap">${esc(chat)}</p><p class="m">AI can be wrong. Check health questions with a doctor.</p>`+(ai?'':'<button onclick="setKey(\'\')">Remove AI key</button>'):`<p class="m">Needs a free Gemini API key from aistudio.google.com. It is saved only on this phone.</p><input id="key" type="password" placeholder="Paste API key"> <button onclick="setKey($('#key').value)">Save key</button>`;
 return`<h1>Hello, ${esc(S.p.name.split(' ')[0])}</h1><p class="m">${new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'full'})}</p>${HERO}<div class="grid">${[[cur()+' kg','Current'],[S.p.target+' kg','Target'],[b,'Steps today']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`
 +card('Steps',inp('steps','Enter today’s steps')+[['Yesterday',a],['Today',b]].map(([n,v])=>`<div>${n}: ${v}<progress max="${mx}" value="${v}"></progress></div>`).join('')+`<p class="m">${a?(b>=a?(b-a)+' more than yesterday.':(a-b)+' to go to match yesterday.'):'No steps saved for yesterday.'}</p>`)
-+card(`Today: ${M[d]}`,d?[0,1,2,3,4].map(i=>`<div>${ex(d,i).name}</div>`).join('')+`<p><button class="p" onclick="day=${d};start()">Start workout</button></p>`:`<p>${CARD[0]}</p>`)
++card(wd==d?`Today: ${M[d]}`:`${DAYS[wd]}: ${M[wd]}`,`<select aria-label="Choose workout day" onchange="day=+this.value;draw()">${DAYS.map((n,i)=>`<option value="${i}" ${i==wd?'selected':''}>${n}${i==d?' (today)':''}: ${M[i]}</option>`).join('')}</select>`+(wd?[0,1,2,3,4].map(i=>`<div>${ex(wd,i).name}</div>`).join('')+`<p><button class="p" onclick="day=${wd};start()">Start workout</button></p>`:`<p>${CARD[0]}</p>`))
 +card("Today's meals",W[d].map((m,i)=>m.length?`<div>${T[i]}: ${m.filter(x=>x[0]!='Oil').map(x=>x[0]).join(', ')}</div>`:'').join(''))
 +card('Coach',coach().map(x=>`<p>${x}</p>`).join(''))+card('Ask your AI trainer',aiBox)};
 async function askAI(){const q=$('#q').value.trim();if(!q||busy)return;busy=true;const show=t=>{chat=t;const a=$('#ans');if(a)a.textContent=t};show('Thinking...');
